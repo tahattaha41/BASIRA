@@ -467,6 +467,9 @@ function mount(root,slug){
       for(i=0;i<n;i++)for(j=0;j<n;j++)if(!grid[i][j]&&!tr.cells[j+','+i]&&RND()<.16)grid[i][j]=RND()<.5?'/':'\\';
       var scrN=Math.max(2,Math.ceil(m*.6)),scr=shuffle(mir).slice(0,scrN);scr.forEach(function(c){grid[c[1]][c[0]]=grid[c[1]][c[0]]==='/'?'\\':'/';});
       var t2=mirTrace(n,r0,grid);if(cr.every(function(c){return t2.cells[c[0]+','+c[1]];}))continue;
+      var best=null,mk,u2;for(mk=1;mk<(1<<scr.length);mk++){var g2=grid.map(function(r){return r.slice();}),sub=[];for(u2=0;u2<scr.length;u2++)if((mk>>u2)&1){var cc=scr[u2];g2[cc[1]][cc[0]]=g2[cc[1]][cc[0]]==='/'?'\\':'/';sub.push(cc);}
+        var t4=mirTrace(n,r0,g2);if(cr.every(function(c){return t4.cells[c[0]+','+c[1]];})&&(!best||sub.length<best.length))best=sub;}
+      if(!best||best.length<2)continue;scr=best;
       return {n:n,r0:r0,grid:grid,crystals:cr,scr:scr};}
     return null;}
   function mirrorsGame(lev){
@@ -486,6 +489,44 @@ function mount(root,slug){
         wrap.__st={lit:lit,total:P.crystals.length,moves:moves,par:par,scr:P.scr.slice(),level:idx+1};
         if(lit===P.crystals.length&&!won){won=true;var stars=moves<=par?3:moves<=par+2?2:1;totalStars+=stars;solved++;SFX.play('win');note.textContent=T('mr.done')+' '+'★'.repeat(stars)+'☆'.repeat(3-stars);
           setTimeout(function(){if(!box.isConnected)return;idx++;if(idx>=STAGES){finish({pts:totalStars*10+solved*10,correct:solved,total:STAGES,pct:Math.round(solved/STAGES*100),bestStreak:totalStars,level:lev});}else level();},1400);}}
+      draw();}
+    level();}
+
+  /* المحقق: شبكة استنتاج. لكل قضية حل وحيد مُثبت بالتعداد الكامل للاحتمالات، فلا تخمين ولا أسئلة محفوظة */
+  function detPerms(n){var out=[],a=[],i;for(i=0;i<n;i++)a.push(i);(function rec(k){if(k===n){out.push(a.slice());return;}for(var i=k;i<n;i++){var t=a[k];a[k]=a[i];a[i]=t;rec(k+1);t=a[k];a[k]=a[i];a[i]=t;}})(0);return out;}
+  function detOk(c,s){var d=c.q===undefined?0:Math.abs(s[c.p]-s[c.q]);if(c.t==='at')return s[c.p]===c.k;if(c.t==='not')return s[c.p]!==c.k;if(c.t==='left')return s[c.p]<s[c.q];if(c.t==='adj')return d===1;if(c.t==='far')return d>1;return false;}
+  function detCount(cl,P){var n=0,i,j,ok;for(i=0;i<P.length;i++){ok=true;for(j=0;j<cl.length&&ok;j++)ok=detOk(cl[j],P[i]);if(ok)n++;}return n;}
+  function detGen(n){var P=detPerms(n),sol=P[ri(P.length)],pool=[],p,q,k,c;
+    for(p=0;p<n;p++){for(q=0;q<n;q++){if(p===q)continue;c={t:'left',p:p,q:q};if(detOk(c,sol))pool.push(c);}
+      for(q=p+1;q<n;q++){c={t:'adj',p:p,q:q};if(detOk(c,sol))pool.push(c);c={t:'far',p:p,q:q};if(detOk(c,sol))pool.push(c);}}
+    var nots=[],ats=[];for(p=0;p<n;p++)for(k=0;k<n;k++){if(k===sol[p])ats.push({t:'at',p:p,k:k});else nots.push({t:'not',p:p,k:k});}
+    var order=shuffle(pool.slice()).concat(shuffle(nots.slice()),shuffle(ats.slice())),cl=[],i,j;
+    for(i=0;i<order.length&&detCount(cl,P)!==1;i++)cl.push(order[i]);
+    for(j=cl.length-1;j>=0;j--){var t2=cl.slice();t2.splice(j,1);if(detCount(t2,P)===1)cl=t2;}
+    return {n:n,sol:sol,clues:cl};}
+  function detectiveGame(lev){
+    var LV={easy:[3,3,3,4,4],medium:[3,3,4,4,5],hard:[4,4,5,5,5]}[lev]||[3,3,4,4,5],STAGES=LV.length,idx=0,totalStars=0,solved=0,hud=arcadeShell(),holder=el('div','det-wrap');
+    box.appendChild(holder);box.appendChild(el('p','g-sub',T('dt.hint')));var note=el('p','g-sub ltn-note');note.setAttribute('aria-live','polite');box.appendChild(note);
+    function level(){holder.textContent='';note.textContent='';var n=LV[idx],P=detGen(n),won=false,mistakes=0,hints=0,marks=[],p,k;
+      for(p=0;p<n;p++){marks.push([]);for(k=0;k<n;k++)marks[p].push(0);}
+      var wrap=el('div','det'),list=el('ol','det-clues');
+      P.clues.forEach(function(c){list.appendChild(el('li','',T('dt.c.'+c.t,{a:T('dt.n'+c.p),b:c.q===undefined?'':T('dt.n'+c.q),k:(c.k||0)+1})));});
+      var tbl=el('div','det-grid');tbl.style.setProperty('--n',n);tbl.appendChild(el('span','det-h',''));
+      for(k=0;k<n;k++)tbl.appendChild(el('span','det-h',T('dt.door',{k:k+1})));
+      var cells=[];for(p=0;p<n;p++){tbl.appendChild(el('span','det-r',T('dt.n'+p)));cells.push([]);for(k=0;k<n;k++){(function(p,k){var b=el('button','det-c');b.type='button';b.setAttribute('data-p',p);b.setAttribute('data-k',k);
+        b.addEventListener('click',function(){if(won)return;marks[p][k]=(marks[p][k]+1)%3;SFX.tone(marks[p][k]===2?760:520,.04);draw();});cells[p].push(b);tbl.appendChild(b);})(p,k);}}
+      wrap.appendChild(list);wrap.appendChild(tbl);holder.appendChild(wrap);
+      var ctl=el('div','mir-ctl');ctl.appendChild(btn(T('dt.accuse'),'btn',accuse));ctl.appendChild(btn(T('dt.hintbtn'),'btn ghost',useHint));holder.appendChild(ctl);
+      function draw(){for(var p=0;p<n;p++)for(var k=0;k<n;k++){var m=marks[p][k],b=cells[p][k];b.textContent=m===1?'✗':m===2?'✓':'';b.className='det-c'+(m===1?' no':m===2?' yes':'');b.setAttribute('aria-label',T('dt.n'+p)+' / '+T('dt.door',{k:k+1})+': '+(m===1?T('dt.m1'):m===2?T('dt.m2'):T('dt.m0')));}
+        hud.a.textContent=T('dt.case',{n:idx+1,m:STAGES});hud.b.textContent=T('dt.stat',{x:mistakes,h:hints});
+        wrap.__st={n:n,sol:P.sol.slice(),clues:P.clues.map(function(c){return {t:c.t,p:c.p,q:c.q,k:c.k};}),level:idx+1,mistakes:mistakes,hints:hints,solved:won};}
+      function useHint(){if(won)return;var left=[],p;for(p=0;p<n;p++)if(marks[p][P.sol[p]]!==2)left.push(p);if(!left.length)return;var q=left[ri(left.length)];
+        for(var k=0;k<n;k++)marks[q][k]=k===P.sol[q]?2:(marks[q][k]===2?0:marks[q][k]);hints++;note.textContent=T('dt.hinted',{a:T('dt.n'+q),k:P.sol[q]+1});draw();}
+      function accuse(){if(won)return;var s=[],p,k;for(p=0;p<n;p++){k=marks[p].indexOf(2);if(k<0){note.textContent=T('dt.incomplete');return;}s.push(k);}
+        var good=s.every(function(k,p){return k===P.sol[p];});
+        if(!good){mistakes++;SFX.play('bad');note.textContent=T('dt.wrong');draw();return;}
+        won=true;var stars=mistakes+hints===0?3:mistakes+hints<=1?2:1;totalStars+=stars;solved++;SFX.play('win');note.textContent=T('dt.done')+' '+'★'.repeat(stars)+'☆'.repeat(3-stars);draw();
+        setTimeout(function(){if(!box.isConnected)return;idx++;if(idx>=STAGES){finish({pts:totalStars*10+solved*10,correct:solved,total:STAGES,pct:Math.round(solved/STAGES*100),bestStreak:totalStars,level:lev});}else level();},1500);}
       draw();}
     level();}
 
@@ -867,6 +908,7 @@ function mount(root,slug){
     else if(slug==='swarm')swarmGame(lev==='prog'?'medium':lev);
     else if(slug==='flip')flipGame(lev==='prog'?'medium':lev);
     else if(slug==='mirrors')mirrorsGame(lev==='prog'?'medium':lev);
+    else if(slug==='detective')detectiveGame(lev==='prog'?'medium':lev);
     else if(slug==='lantern')lanternGame(lev==='prog'?'medium':lev);
     else if(slug==='blitz'||slug==='survival')endless(lev==='prog'?'medium':lev,slug);
   }
