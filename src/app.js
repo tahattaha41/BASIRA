@@ -467,6 +467,9 @@ function mount(root,slug){
       for(i=0;i<n;i++)for(j=0;j<n;j++)if(!grid[i][j]&&!tr.cells[j+','+i]&&RND()<.16)grid[i][j]=RND()<.5?'/':'\\';
       var scrN=Math.max(2,Math.ceil(m*.6)),scr=shuffle(mir).slice(0,scrN);scr.forEach(function(c){grid[c[1]][c[0]]=grid[c[1]][c[0]]==='/'?'\\':'/';});
       var t2=mirTrace(n,r0,grid);if(cr.every(function(c){return t2.cells[c[0]+','+c[1]];}))continue;
+      var best=null,mk,u2;for(mk=1;mk<(1<<scr.length);mk++){var g2=grid.map(function(r){return r.slice();}),sub=[];for(u2=0;u2<scr.length;u2++)if((mk>>u2)&1){var cc=scr[u2];g2[cc[1]][cc[0]]=g2[cc[1]][cc[0]]==='/'?'\\':'/';sub.push(cc);}
+        var t4=mirTrace(n,r0,g2);if(cr.every(function(c){return t4.cells[c[0]+','+c[1]];})&&(!best||sub.length<best.length))best=sub;}
+      if(!best||best.length<2)continue;scr=best;
       return {n:n,r0:r0,grid:grid,crystals:cr,scr:scr};}
     return null;}
   function mirrorsGame(lev){
