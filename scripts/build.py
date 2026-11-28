@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """يبني dist/ من src/ و content/. لا أسرار هنا. المخرجات: theme.xml وpages وarticles، ومعاينة محلية في preview/."""
-import icons3d, html, json, os, re
+import hashlib, icons3d, html, json, os, re
 from urllib.parse import quote
 from xml.dom import minidom
 
@@ -175,6 +175,8 @@ def build():
     assert not gid or re.fullmatch(r'G-[A-Z0-9]{6,14}', gid), 'ga4_id غير صالح'
     ga = ("<script>//<![CDATA[\n(function(){var id='%s';try{var q=/[?&]basira_internal=([01])/.exec(location.search);if(q)localStorage.setItem('basira.internal',q[1]);if(localStorage.getItem('basira.internal')==='1'||/blogger\\.com$/.test(location.hostname)||window.self!==window.top||location.protocol==='file:'||/^(localhost|127\\.|0\\.0\\.0\\.0)/.test(location.hostname)||navigator.webdriver){window['ga-disable-'+id]=true;return;}}catch(e){}\nvar s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];function g(){dataLayer.push(arguments);}window.gtag=g;g('js',new Date());g('config',id,{anonymize_ip:true});})();\n//]]></script>" % gid) if gid else ''
     t = t.replace('{{GA4}}', ga)
+    bid = hashlib.sha256((css + js + t).encode('utf-8')).hexdigest()[:8]
+    t = t.replace('{{BUILD}}', bid)
     for k, v in {'{{CSS}}': css, '{{JS}}': js, '{{LOGO}}': lg, '{{HOME}}': home(site, ar), '{{NAV_VERIFY}}': (f"<a data-i='nav.verify' href='{e(site.get('published_urls', {}).get('how-we-verify', ''))}'>{e(ar['nav.verify'])}</a>" if site.get('published_urls', {}).get('how-we-verify') else ''),
                  '{{FOOT_TOPICS}}': foot_t, '{{FOOT_ABOUT}}': foot_a}.items():
         t = t.replace(k, v)
