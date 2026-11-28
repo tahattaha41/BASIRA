@@ -475,7 +475,18 @@ def i_mirrors():
     return s
 
 
+def i_detective():
+    s = shadow(48, 89, 30)
+    s += ext(rrect(14, 14, 60, 60, 10), 'navy', 5)
+    s += "<path d='M34 18V70M54 18V70M18 34H70M18 54H70' stroke='#8FA3CC' stroke-width='2' stroke-opacity='.6'/>"
+    s += "<path d='M60 60L80 80' stroke='#C8A25A' stroke-width='8' stroke-linecap='round'/>"
+    s += disc(52, 52, 17, 'amber', 4)
+    s += "<circle cx='52' cy='52' r='9' fill='#F4F7FB' fill-opacity='.35'/>"
+    return s
+
+
 ICONS = {
+    'detective': i_detective,
     'swarm': i_swarm, 'flip': i_flip, 'mirrors': i_mirrors,
     'lantern': i_lantern,
     
