@@ -118,7 +118,7 @@ function record(r){ // يحفظ نتيجة جولة ويُرجع ملخصاً
 
 /* ===== اختيار الأسئلة ===== */
 function pool(slug,level){
-  var all=slug==='mcq'?BANK.mcq:slug==='truefalse'?BANK.tf:BANK.order;
+  var all=slug==='mcq'?BANK.mcq:BANK.order;
   function by(f){return all.filter(f);}
   var p;
   if(level==='easy')p=by(function(q){return q.l===1;});
@@ -159,7 +159,7 @@ function mount(root,slug){
     if(st){var p=el('p','note');p.textContent=T('g.best')+': '+st.best+'%';box.appendChild(p);}
     box.appendChild(tl(el('p','g-lab'),'g.pick'));
     var row=el('div','g-lv');
-    var opts=['mcq','truefalse'].indexOf(slug)>=0||slug==='word'?['prog','easy','medium','hard']:['easy','medium','hard'];
+    var opts=slug==='mcq'||slug==='word'?['prog','easy','medium','hard']:['easy','medium','hard'];
     if(opts.indexOf(level)<0)level=opts[0];
     opts.forEach(function(k){var b=btn('','g-chip',function(){level=k;[].forEach.call(row.children,function(c){c.setAttribute('aria-pressed',c===b?'true':'false');});});tl(b,'g.'+k);b.setAttribute('aria-pressed',k===level?'true':'false');row.appendChild(b);});
     box.appendChild(row);
@@ -841,44 +841,11 @@ function mount(root,slug){
     function fin(){tok={};var pct=Math.min(100,Math.round(done/target*100));finish({pts:done*10+(done>=target?20:0),correct:done,total:target,pct:pct,bestStreak:done,level:lev});}
     round();
   }
-  function endless(lev,mode){
-    stopTimer();box.textContent='';
-    var cfg={blitz:{sec:60,target:lev==='easy'?8:lev==='medium'?12:16,lives:0},survival:{sec:0,target:lev==='easy'?8:lev==='medium'?10:12,lives:3}}[mode];
-    var lvl=lev==='easy'?1:lev==='medium'?2:3;
-    var mq=BANK.mcq.filter(function(q){return lvl===1?q.l===1:lvl===2?q.l<=2:true;}),tq=BANK.tf.filter(function(q){return lvl===1?q.l===1:lvl===2?q.l<=2:true;});
-    var pool=shuffle(mq.map(function(q){return {k:'m',q:q};}).concat(tq.map(function(q){return {k:'t',q:q};}))).slice(0,60);
-    var ok=0,asked=0,streak=0,best=0,pts=0,lives=cfg.lives,left=cfg.sec,t0=Date.now(),idx=0,over=false,tok={};
-    var h=el('h3');tl(h,'g.'+mode+'.name');box.appendChild(h);
-    var bar=el('p','g-bar'),a=el('span'),b2=el('span');bar.appendChild(a);bar.appendChild(b2);box.appendChild(bar);
-    var tb=null,tfill=null;if(cfg.sec){tb=el('div','g-time');tfill=el('i');tb.appendChild(tfill);tb.setAttribute('role','timer');box.appendChild(tb);}
-    var body=el('div'),fb=el('div','g-fb');fb.setAttribute('aria-live','polite');box.appendChild(body);box.appendChild(fb);
-    function stats(){a.textContent=T('g.score')+': '+pts+' · '+T('g.streak')+': '+streak;b2.textContent=cfg.lives?T('survival.lives')+': '+'♥'.repeat(Math.max(lives,0)):T('blitz.correct',{n:ok});}
-    function end(){if(over)return;over=true;tok={};stopTimer();var pct=Math.min(100,Math.round(ok/cfg.target*100));
-      finish({pts:pts,correct:Math.min(ok,cfg.target),total:cfg.target,pct:pct,bestStreak:best,level:lev});}
-    function nextQ(){
-      if(over)return;if(idx>=pool.length||(cfg.lives&&lives<=0)){end();return;}
-      body.textContent='';fb.textContent='';var it=pool[idx++],my=tok,done=false;
-      function answer(good,why){
-        if(done||my!==tok)return;done=true;asked++;SFX.play(good?'ok':'bad');
-        if(good){ok++;streak++;best=Math.max(best,streak);pts+=10+Math.min(streak,5)*2;}else{streak=0;if(cfg.lives)lives--;}
-        stats();fb.textContent='';if(good)fb.appendChild(tick());
-        var s=el('strong',good?'ok':'bad');s.textContent=good?T('g.correct'):T('g.wrong');fb.appendChild(s);
-        if(mode==='survival'&&why){fb.appendChild(document.createTextNode(' '+why));}
-        setTimeout(function(){if(my===tok)nextQ();},mode==='blitz'?450:(good?900:1700));
-      }
-      var ctx={hintAvail:function(){return false;},useHint:function(){},penalty:function(){}};
-      (it.k==='m'?mcq(it.q):tf(it.q))(body,answer,ctx);
-    }
-    stats();
-    if(cfg.sec){timer=setInterval(function(){left=Math.max(0,cfg.sec-(Date.now()-t0)/1000);tfill.style.width=(left/cfg.sec*100)+'%';tb.classList.toggle('low',left/cfg.sec<0.25);if(left<=0)end();},200);}
-    nextQ();
-  }
   function start(lev){
     level=lev;curSeed=chSeed!=null?chSeed:Math.floor(Math.random()*2147483647);RND=mulberry(curSeed);var roundOpp=chSeed!=null?gcOpp:null;chSeed=null;if(!daily)gcOppRound=roundOpp;
     var secFor=function(){return SEC[lev==='prog'?'medium':lev];};
     var name=lev==='prog'?'medium':lev;
     if(slug==='mcq'){var qs=lev==='prog'?progressive('mcq',10):pick('mcq',pool('mcq',lev),10);run(qs.map(mcq),{level:name,levelName:lev,sec:secFor()});}
-    else if(slug==='truefalse'){var ts=lev==='prog'?progressive('tf',10):pick('truefalse',pool('truefalse',lev),10);run(ts.map(tf),{level:name,levelName:lev,sec:Math.round(secFor()*0.6)});}
     else if(slug==='order'){run(pick('order',pool('order',lev),5).map(order),{level:name,levelName:lev,sec:0});}
     else if(slug==='word'){
       var ws=BANK.word,ln=function(x){return letters(x.w).length;};
@@ -910,7 +877,6 @@ function mount(root,slug){
     else if(slug==='mirrors')mirrorsGame(lev==='prog'?'medium':lev);
     else if(slug==='detective')detectiveGame(lev==='prog'?'medium':lev);
     else if(slug==='lantern')lanternGame(lev==='prog'?'medium':lev);
-    else if(slug==='blitz'||slug==='survival')endless(lev==='prog'?'medium':lev,slug);
   }
   /* تحدي اليوم: نفس الأسئلة لكل اللاعبين في اليوم بنفس البذرة */
   root._daily=function(date,done,opponent){

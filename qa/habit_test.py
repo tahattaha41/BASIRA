@@ -30,7 +30,7 @@ with sync_playwright() as p:
     check(E("JSON.parse(localStorage.getItem('basira.v2')).xp") == 77, 'rejected import keeps progress')
     # لعب جولة فعلية ثم ظهور السلسلة في اللوحة
     pg.evaluate('localStorage.clear()'); pg.goto(URL); pg.wait_for_timeout(300)
-    pg.locator('#picker button[data-g=truefalse]').click(); h = pg.locator('#play-host'); h.get_by_role('button', name='ابدأ').click()
+    pg.locator('#picker button[data-g=mcq]').click(); h = pg.locator('#play-host'); h.get_by_role('button', name='ابدأ').click()
     for i in range(10):
         h.locator('.g-opt').first.click(); h.locator('.g-act .btn').last.click()
     pg.go_back(); pg.wait_for_timeout(300)

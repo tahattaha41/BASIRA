@@ -93,13 +93,6 @@ def i_mcq():
     return s
 
 
-def i_tf():
-    s = shadow()
-    s += disc(34, 52, 26, 'green') + check(34, 53, .85, '#fff', 8)
-    s += disc(62, 42, 26, 'rose')
-    s += "<path d='M52 32L72 52M72 32L52 52' stroke='#fff' stroke-width='8' stroke-linecap='round'/>"
-    return s
-
 
 def i_order():
     s = shadow(50, 90, 36)
@@ -287,24 +280,6 @@ def i_simon():
     return s
 
 
-def i_blitz():
-    s = shadow(48, 89, 28)
-    s += disc(48, 50, 34, 'navy', 6)
-    s += f"<circle cx='48' cy='50' r='27' fill='{G('silver')}'/>"
-    s += "".join(f"<path d='M48 {26 + 0} V30' stroke='#101827' stroke-width='3' stroke-linecap='round' transform='rotate({a} 48 50)'/>" for a in range(0, 360, 30))
-    s += f"<path d='M48 50L48 32' stroke='#101827' stroke-width='4' stroke-linecap='round'/><path d='M48 50L62 58' stroke='{D('rose')}' stroke-width='4' stroke-linecap='round'/>"
-    s += ext(rrect(41, 8, 14, 8, 3), 'gold', 2)
-    s += f"<path d='M70 6L58 26H68L62 40L80 20H70Z' fill='{G('gold')}' stroke='#fff' stroke-opacity='.7' stroke-width='1.2' stroke-linejoin='round'/>"
-    return s
-
-
-def i_survival():
-    s = shadow(48, 89, 28)
-    heart = "M48 84C20 64 10 48 10 34C10 22 19 14 30 14C38 14 44 18 48 25C52 18 58 14 66 14C77 14 86 22 86 34C86 48 76 64 48 84Z"
-    s += ext(heart, 'rose', 6)
-    s += f"<path d='M26 30C26 24 31 21 36 22' fill='none' stroke='#fff' stroke-opacity='.7' stroke-width='4' stroke-linecap='round'/>"
-    s += f"<path d='M48 28V58M36 44H60' stroke='#fff' stroke-width='7' stroke-linecap='round' opacity='.9'/>"
-    return s
 
 
 def i_bubbles():
@@ -490,8 +465,8 @@ ICONS = {
     'swarm': i_swarm, 'flip': i_flip, 'mirrors': i_mirrors,
     'lantern': i_lantern,
     
-    'math': i_math, 'pattern': i_pattern, 'simon': i_simon, 'blitz': i_blitz, 'survival': i_survival, 'bubbles': i_bubbles, 'stroop': i_stroop, 'compare': i_compare, 'count': i_count, 'schulte': i_schulte, 'odd': i_odd, 'multiples': i_multiples, 'digits': i_digits, 'stack': i_stack, 'rhythm': i_rhythm, 'merge': i_merge, 'opsign': i_opsign, 'numline': i_numline, 'pathmem': i_pathmem, 'revdigits': i_revdigits, 'shades': i_shades, 'intruder': i_intruder,
-    'mcq': i_mcq, 'truefalse': i_tf, 'order': i_order, 'memory': i_memory, 'word': i_word,
+    'math': i_math, 'pattern': i_pattern, 'simon': i_simon, 'bubbles': i_bubbles, 'stroop': i_stroop, 'compare': i_compare, 'count': i_count, 'schulte': i_schulte, 'odd': i_odd, 'multiples': i_multiples, 'digits': i_digits, 'stack': i_stack, 'rhythm': i_rhythm, 'merge': i_merge, 'opsign': i_opsign, 'numline': i_numline, 'pathmem': i_pathmem, 'revdigits': i_revdigits, 'shades': i_shades, 'intruder': i_intruder,
+    'mcq': i_mcq, 'order': i_order, 'memory': i_memory, 'word': i_word,
     'trophy': i_trophy, 'xp': i_xp, 'level': i_level, 'flame': i_flame, 'gem': i_gem, 'target': i_target,
     'science': i_science, 'history': i_history, 'geography': i_geo, 'technology': i_tech,
     'culture': i_culture, 'logic': i_logic, 'language': i_language, 'space': i_space,

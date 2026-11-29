@@ -81,14 +81,14 @@ with sync_playwright() as p:
     check('0 / 10' in host.locator('.g-score').inner_text() and '0 نقطة' in host.locator('.g-pts').inner_text(), 'all wrong => 0/10 and 0 points')
     st2 = store(pg); check(st2['stats']['mcq']['best'] == 100 and st2['stats']['mcq']['plays'] == 2, 'best stays 100, plays counted')
 
-    # --- صح/خطأ مستوى صعب (مؤقت أقصر)
-    host = pick_game(pg, 'truefalse', 'صعب')
+    # --- اختبر معلوماتك مستوى صعب (مؤقت أقصر)
+    host = pick_game(pg, 'mcq', 'صعب')
     for i in range(10):
-        s = host.locator('.g-q').inner_text(); host.locator('.g-opt', has_text=ex('صح' if TF[s] else 'خطأ')).first.click(); nxt(host)
-    check('10 / 10' in host.locator('.g-score').inner_text(), 'true/false hard perfect round')
+        s = host.locator('.g-q').inner_text(); host.locator('.g-opt', has_text=MC[s]).first.click(); nxt(host)
+    check('10 / 10' in host.locator('.g-score').inner_text(), 'mcq hard perfect round')
     check('hard' in store(pg)['ach'], 'achievement: hard round passed')
-    host = pick_game(pg, 'truefalse', 'متدرج')
-    check(host.locator('.g-time').count() == 1, 'progressive true/false starts')
+    host = pick_game(pg, 'mcq', 'متدرج')
+    check(host.locator('.g-time').count() == 1, 'progressive mcq starts')
 
     # --- ترتيب: أزرار + سحب وإفلات
     host = pick_game(pg, 'order', 'سهل')
@@ -155,7 +155,13 @@ with sync_playwright() as p:
         return h
     h = play_memory('سهل', 8); check('/ 4' in h.locator('.g-score').inner_text(), 'memory easy completes (4 pairs)')
     h = play_memory('صعب', 24); check('/ 12' in h.locator('.g-score').inner_text(), 'memory hard completes (12 pairs, 4x6 grid)')
-    check('all' in store(pg)['ach'], 'achievement: all five games played')
+    # لعبة خامسة (أي إجابات): الإنجاز يحتاج خمس ألعاب مختلفة
+    host = pick_game(pg, 'math', 'سهل')
+    for i in range(12):
+        if host.locator('.g-score').count(): break
+        host.locator('.g-opt').first.click(); nxt(host)
+    check(host.locator('.g-score').count() == 1, 'a fifth game (math) completes')
+    check('all' in store(pg)['ach'], 'achievement: five different games played')
 
     # --- لوحة التقدم
     pr = pg.locator('#profile-panel')

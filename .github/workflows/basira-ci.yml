@@ -71,8 +71,6 @@ jobs:
         run: python qa/admin_test.py
       - name: Lantern game
         run: python qa/lantern_test.py
-      - name: Endless modes regression
-        run: python qa/endless_test.py
       - name: Detective game (unique-solution proof + play-through)
         run: python3 qa/detective_test.py
       - name: Real-skill games (swarm, flip, mirrors)
