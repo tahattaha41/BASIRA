@@ -83,9 +83,12 @@ with sync_playwright() as p:
 
     # --- اختبر معلوماتك مستوى صعب (مؤقت أقصر)
     host = pick_game(pg, 'mcq', 'صعب')
+    hlog = []
     for i in range(10):
-        s = host.locator('.g-q').inner_text(); host.locator('.g-opt', has_text=MC[s]).first.click(); nxt(host)
-    check('10 / 10' in host.locator('.g-score').inner_text(), 'mcq hard perfect round')
+        s = host.locator('.g-q').inner_text(); host.locator('.g-opt', has_text=ex(MC[s])).first.click()
+        hlog.append(host.locator('.g-fb').inner_text()[:20]); nxt(host)
+    sc = host.locator('.g-score').inner_text()
+    check('10 / 10' in sc, 'mcq hard perfect round' + ('' if '10 / 10' in sc else f' -- score={sc!r} feedback={hlog}'))
     check('hard' in store(pg)['ach'], 'achievement: hard round passed')
     host = pick_game(pg, 'mcq', 'متدرج')
     check(host.locator('.g-time').count() == 1, 'progressive mcq starts')
