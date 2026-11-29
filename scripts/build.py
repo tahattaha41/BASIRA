@@ -173,7 +173,10 @@ def build():
     t = read('theme.tpl.xml')
     gid = site.get('ga4_id', '')
     assert not gid or re.fullmatch(r'G-[A-Z0-9]{6,14}', gid), 'ga4_id غير صالح'
-    ga = ("<script>//<![CDATA[\n(function(){var id='%s';try{var q=/[?&]basira_internal=([01])/.exec(location.search);if(q)localStorage.setItem('basira.internal',q[1]);if(localStorage.getItem('basira.internal')==='1'||/blogger\\.com$/.test(location.hostname)||window.self!==window.top||location.protocol==='file:'||/^(localhost|127\\.|0\\.0\\.0\\.0)/.test(location.hostname)||navigator.webdriver){window['ga-disable-'+id]=true;return;}}catch(e){}\nvar s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];function g(){dataLayer.push(arguments);}window.gtag=g;g('js',new Date());g('config',id,{anonymize_ip:true});})();\n//]]></script>" % gid) if gid else ''
+    gajs = ("(function(){var id='%s';try{var q=/[?&]basira_internal=([01])/.exec(location.search);if(q)localStorage.setItem('basira.internal',q[1]);if(localStorage.getItem('basira.internal')==='1'||/blogger\\.com$/.test(location.hostname)||window.self!==window.top||location.protocol==='file:'||/^(localhost|127\\.|0\\.0\\.0\\.0)/.test(location.hostname)||navigator.webdriver){window['ga-disable-'+id]=true;return;}}catch(e){}\nvar s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];function g(){dataLayer.push(arguments);}window.gtag=g;g('js',new Date());g('config',id,{anonymize_ip:true});})();\n") % gid if gid else ''
+    if gid: write(os.path.join(DIST, 'ga.js'), gajs)
+    elif os.path.exists(os.path.join(DIST, 'ga.js')): os.remove(os.path.join(DIST, 'ga.js'))
+    ga = "<script async='async' src='https://cdn.jsdelivr.net/gh/tahattaha41/BASIRA@main/dist/ga.js'></script>" if gid else ''
     t = t.replace('{{GA4}}', ga)
     bid = hashlib.sha256((css + js + t).encode('utf-8')).hexdigest()[:8]
     t = t.replace('{{BUILD}}', bid)
