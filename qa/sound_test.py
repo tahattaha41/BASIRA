@@ -28,7 +28,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_page(viewport={'width': 390, 'height': 900}); pg.add_init_script(SPY)
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(URL); pg.wait_for_timeout(300)
+    pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
     btn = pg.locator('.js-sound').first
     check(btn.get_attribute('aria-pressed') == 'false' and 'مغلق' in btn.inner_text(), 'sound is off by default with a clear Arabic label')
     check(pg.evaluate('window.__ctx') == 0, 'no AudioContext created on page load (no autoplay)')

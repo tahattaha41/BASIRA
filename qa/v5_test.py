@@ -9,13 +9,13 @@ GAMES = ['mcq', 'order', 'memory', 'word', 'math', 'pattern', 'simon', 'bubbles'
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w in (360, 390, 768, 1280):
-        pg = b.new_page(viewport={'width': w, 'height': 800}); pg.goto(URL); pg.wait_for_timeout(300)
+        pg = b.new_page(viewport={'width': w, 'height': 800}); pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
         check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), f'no horizontal overflow at {w}px (home)')
         pg.locator('#picker button[data-g=math]').click(); pg.wait_for_timeout(300)
         check(pg.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), f'no horizontal overflow at {w}px (game view)')
         pg.close()
     pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(URL); pg.wait_for_timeout(300)
+    pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
     check(pg.locator('#picker .gcard').count() == 29, '29 game cards')
     check(pg.evaluate("!document.body.className.includes('view-game')") and not pg.locator('#play-host').is_visible(), 'home shows no game until one is chosen')
     pg.locator('.gfilter[data-f=speed]').click()
@@ -41,7 +41,7 @@ with sync_playwright() as p:
         else:
             h.locator('.g-opt').first.click()
         h.locator('.g-act .btn').last.click()
-    pg.go_back()
+    pg.goto(URL); pg.wait_for_timeout(300)
     check(pg.locator('.scrub .w').count() >= 10, 'manifesto is split into words (Arabic joining intact)')
     check(pg.locator('h1').first.is_visible(), 'hero title visible after mask reveal')
     check(not errs, 'no JS errors ' + str(errs))

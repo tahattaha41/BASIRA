@@ -13,7 +13,7 @@ def play(pg, slug, n):
     return seq
 with sync_playwright() as p:
     b = p.chromium.launch(); errs = []
-    pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(URL); pg.wait_for_timeout(300)
+    pg = b.new_page(viewport={'width': 390, 'height': 844}); pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
     for slug, n, lvl in (('mcq', 10, 'سهل'), ('math', 10, 'سهل'), ('stroop', 10, 'سهل')):
         pg.locator('#picker button[data-g=%s]' % slug).click(); h = pg.locator('#play-host')
         h.locator('.g-chip', has_text=re.compile('^' + lvl + '$')).click(); h.get_by_role('button', name='ابدأ').click()

@@ -394,5 +394,11 @@
   "dt.n1": "Karim",
   "dt.n2": "Layla",
   "dt.n3": "Omar",
-  "dt.n4": "Huda"
+  "dt.n4": "Huda",
+  "feat.title": "Featured games",
+  "feat.all": "All games",
+  "disc.home": "← Home",
+  "disc.search": "Search games",
+  "disc.empty": "No game matches. Try another word or choose \"All\".",
+  "feat.today": "Game of the day"
 }

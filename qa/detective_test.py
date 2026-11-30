@@ -6,7 +6,7 @@ def check(c, m):
     print(('ok   ' if c else 'FAIL ') + m)
     if not c: fails.append(m)
 def start(pg, slug, lvl='متوسط'):
-    pg.goto(URL); pg.wait_for_timeout(250); pg.locator('#picker button[data-g=%s]' % slug).click(); h = pg.locator('#play-host')
+    pg.goto(URL + '?view=games'); pg.wait_for_timeout(250); pg.locator('#picker button[data-g=%s]' % slug).click(); h = pg.locator('#play-host')
     h.locator('.g-chip', has_text=lvl).click(); h.get_by_role('button', name='ابدأ').click(); return h
 def ok(c, s):
     t = c['t']; d = abs(s[c['p']] - s[c['q']]) if c.get('q') is not None else 0

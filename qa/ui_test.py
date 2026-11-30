@@ -13,13 +13,13 @@ attr = lambda pg, a: pg.evaluate(f"document.documentElement.getAttribute('{a}')"
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w in (360, 390, 768, 1280):
-        pg = b.new_page(viewport={'width': w, 'height': 900}); pg.goto(URL)
+        pg = b.new_page(viewport={'width': w, 'height': 900}); pg.goto(URL + '?view=games')
         check(pg.evaluate('document.documentElement.scrollWidth') <= w, f'no horizontal scroll at {w}px')
         tiny = pg.evaluate("[...document.querySelectorAll('button,.btn,a.btn')].filter(e=>e.offsetParent&&e.getBoundingClientRect().height<40).map(e=>e.className+e.textContent.slice(0,10))")
         check(not tiny, f'touch targets >= 40px at {w}px ' + str(tiny[:3]))
         pg.close()
     pg = b.new_page(viewport={'width': 390, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(URL)
+    pg.goto(URL + '?view=games')
     check(attr(pg, 'lang') == 'ar' and attr(pg, 'dir') == 'rtl', 'default is Arabic RTL')
     check(pg.locator('h1').first.inner_text() == 'العب بذكاء. اكتشف أكثر.', 'Arabic hero title')
     # لعبة قيد التشغيل ثم تبديل اللغة: لا تضيع
@@ -66,7 +66,7 @@ with sync_playwright() as p:
     pg.locator('.find input').fill('الضوء'); pg.locator('.find button').click(); pg.wait_for_timeout(300)
     check(any('/search?q=' in u for u in nav), 'search form submits to /search?q=')
     # --- إمكانية الوصول وأحجام اللمس (390px)
-    pa = b.new_page(viewport={'width': 390, 'height': 844}); pa.goto(URL); pa.wait_for_timeout(400)
+    pa = b.new_page(viewport={'width': 390, 'height': 844}); pa.goto(URL + '?view=games'); pa.wait_for_timeout(400)
     # القياس عند السكون: ننتظر انتهاء الحركات المنتهية (scale أثناء الدخول يصغّر المستطيل مؤقتاً)
     pa.evaluate("Promise.all(document.getAnimations().filter(a=>{try{return a.effect.getComputedTiming().iterations!==Infinity}catch(e){return false}}).map(a=>a.finished.catch(()=>0)))"); pa.wait_for_timeout(200)
     small = pa.evaluate("""()=>[...document.querySelectorAll('button,a.btn,.gcard,.g-chip,input')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&r.height<44}).map(e=>e.className+' '+Math.round(e.getBoundingClientRect().height)+'px '+(getComputedStyle(e).transform)+' '+(e.textContent||'').trim().slice(0,20))""")

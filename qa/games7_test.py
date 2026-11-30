@@ -11,7 +11,7 @@ def start(pg, slug, level='سهل'):
 def nxt(h): h.locator('.g-act .btn').last.click()
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(URL); pg.wait_for_timeout(300)
+    pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
     h = start(pg, 'stroop')
     for i in range(10):
         word_color = pg.evaluate("getComputedStyle(document.querySelector('.g-stroop')).color")

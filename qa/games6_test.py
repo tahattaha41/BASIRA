@@ -10,7 +10,7 @@ def start(pg, slug, level='سهل'):
     h.locator('.g-chip', has_text=re.compile('^' + level + '$')).click(); h.get_by_role('button', name='ابدأ').click(); return h
 def nxt(h): h.locator('.g-act .btn').last.click()
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(URL); pg.wait_for_timeout(300)
+    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
     for lvl in ('سهل', 'متوسط', 'صعب'):
         h = start(pg, 'opsign', lvl); ok = True
         for i in range(10):

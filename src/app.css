@@ -560,3 +560,32 @@ a{color:var(--acc-t)}
 .det-grid{display:grid;grid-template-columns:auto repeat(var(--n),minmax(0,1fr));gap:4px;align-items:stretch}.det-h,.det-r{font-size:13px;opacity:.8;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 4px}.det-r{justify-content:flex-start;font-weight:600;opacity:1}
 .det-c{min-height:48px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.04);color:inherit;font:700 20px/1 inherit;cursor:pointer;padding:0}.det-c.no{opacity:.55}.det-c.yes{background:var(--g-detective);color:#14110F;border-color:transparent}
 .det-c:focus-visible{outline:2px solid var(--g-detective);outline-offset:2px}
+/* === الرئيسية الجديدة: مميزة + اكتشاف مستقل (?view=games) === */
+html[data-view=games] .home-only{display:none!important}
+html:not([data-view=games]):not(.view-game) #play{display:none}
+.view-game .disc-head,.view-game .gsearch,.view-game .gempty{display:none!important}
+.disc-head{margin:0 0 8px}.disc-home{display:inline-flex;align-items:center;min-height:44px;padding:8px 4px;font-weight:700;color:var(--mute)}
+.gsearch{margin:0 0 14px}.gsearch input{width:100%;min-height:48px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.gsearch input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.picker .gcard[hidden]{display:none!important}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px}.sec-head h2{margin:0}
+.fgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.fcard{--g:var(--acc);position:relative;display:grid;grid-template-columns:72px 1fr;gap:4px 14px;align-items:center;padding:14px;min-height:96px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);text-decoration:none;transition:transform .18s,border-color .18s}
+.fcard:hover{transform:translateY(-3px);border-color:var(--g)}.fcard:active{transform:scale(.98)}.fcard:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.fart{grid-row:1/3;display:grid;place-items:center;height:72px;border-radius:16px;background:color-mix(in srgb,var(--g) 18%,var(--card))}
+.fart .i3{height:56px;width:auto}
+.fbody{display:flex;flex-direction:column;gap:2px;min-width:0}.fbody b{font-size:17px}.fbody small{color:var(--mute);line-height:1.5}
+.fplay{grid-column:2;justify-self:start;margin-top:4px;font-weight:700;color:var(--g)}
+.fcard.today{grid-column:1/-1;grid-template-columns:120px 1fr;padding:20px;border-width:2px;border-color:var(--g)}
+.fcard.today .fart{height:104px}.fcard.today .fart .i3{height:84px}.fcard.today .fbody b{font-size:22px}
+.ftoday{position:absolute;top:10px;inset-inline-end:14px;font-size:13px;font-weight:700;color:var(--g)}
+@media(min-width:900px){.fcard.today{grid-column:span 2}}
+@media(prefers-reduced-motion:reduce){.fcard{transition:none}}
+.fcard[data-g=detective]{--g:var(--g-detective)}
+.fcard[data-g=mirrors]{--g:var(--g-mirrors)}
+.fcard[data-g=swarm]{--g:var(--g-swarm)}
+.fcard[data-g=flip]{--g:var(--g-flip)}
+.fcard[data-g=lantern]{--g:var(--g-lantern)}
+.fcard[data-g=mcq]{--g:var(--g-mcq)}
+.fcard[data-g=merge]{--g:var(--g-merge)}
+.fcard[data-g=pathmem]{--g:var(--g-pathmem)}
