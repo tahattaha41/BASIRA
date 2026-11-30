@@ -92,23 +92,32 @@ def home(site, ar):
                 f"<span class='fbody'><b data-i='g.{slug}.name'>{e(ar[f'g.{slug}.name'])}</b><small data-i='g.{slug}.desc'>{e(ar[f'g.{slug}.desc'])}</small></span>"
                 f"<span class='fplay' data-i='card.play'>{e(ar['card.play'])}</span></a>")
     featured = ''.join(fcard(x) for x in FEAT)
+    WORLD = [('knowledge', 'ca'), ('speed', 'cb'), ('memory', 'cc'), ('logic', 'cd')]
+    def world(cat, cls):
+        gs = [g[0] for g in site['games'] if cat in CATS[g[0]].split()]
+        icons_ = ''.join(f"<span class='wi'>{icons3d.use(x, 'i3')}</span>" for x in gs[:4])
+        return (f"<a class='world {cls}' href='/?view=games&amp;cat={cat}'><span class='w-ic'>{icons_}</span>"
+                f"<b data-i='filter.{cat}'>{e(ar['filter.' + cat])}</b><small data-i='world.{cat}.d'>{e(ar['world.' + cat + '.d'])}</small>"
+                f"<span class='w-n'><span>{len(gs)}</span> <span data-i='world.games'>{e(ar['world.games'])}</span></span></a>")
+    worlds = ''.join(world(c, k) for c, k in WORLD)
     verify_url = site.get('published_urls', {}).get('how-we-verify', '')
     verify = ("<section class='sec home-only'><div class='wrap'><div class='verify'><div><h2 data-i='verify.title'>%s</h2><p data-i='verify.text'>%s</p></div>"
               "<a class='btn alt' data-i='verify.link' href='%s'>%s</a></div></div></section>"
               % (e(ar['verify.title']), e(ar['verify.text']), e(verify_url), e(ar['verify.link']))) if verify_url else ''
     return f"""{icons}
-<section class='hero home-only'><div class='wrap hero-grid'><div class='hero-txt'>
-<p class='hero-badge'><span class='pulse-dot'></span><span data-i='hero.badge'>{e(ar['hero.badge'])}</span></p>
-<h1 class='mask-in' data-i='hero.title'>{e(ar['hero.title'])}</h1>
+<section class='hero home-only h6'><div class='wrap h6-grid'><div class='h6-txt'>
+<p class='h6-badge'><span class='pulse-dot'></span><span data-i='hero.badge'>{e(ar['hero.badge'])}</span></p>
+<h1 class='h6-title' data-i='hero.title'>{e(ar['hero.title'])}</h1>
 <p class='lede' data-i='hero.lede'>{e(ar['hero.lede'])}</p>
 <div class='cta'><a class='btn' data-i='hero.cta' href='/?game={FEAT[0]}' id='cta-start'>{e(ar['hero.cta'])}</a><a class='btn alt' data-i='hero.cta2' href='/?view=games'>{e(ar['hero.cta2'])}</a></div>
 <ul class='hstats'><li data-i='hero.s1'>{e(ar['hero.s1'])}</li><li data-i='hero.s2'>{e(ar['hero.s2'])}</li><li data-i='hero.s3'>{e(ar['hero.s3'])}</li></ul>
 <div class='pstrip' id='pstrip' aria-live='polite'></div>
-</div><div class='hero-vis'>{STAGE}</div></div></section>
+</div><div class='h6-scene' id='scene'><i class='sh s1'></i><i class='sh s2'></i><i class='sh s3'></i><i class='sh s4'></i><div class='h6-mk' id='scene-mk'></div><p class='h6-bubble' id='scene-say' aria-live='polite' data-i='kk.hello'>{e(ar['kk.hello'])}</p></div></div></section>
 <section class='sec manifesto home-only'><div class='wrap'><p class='scrub' data-i='manifesto.text'>{e(ar['manifesto.text'])}</p></div></section>
 <section class='sec home-only' id='habit'><div class='wrap'><div class='habit' id='habit-panel'></div></div></section>
 <section class='sec home-only' id='daily'><div class='wrap'><div class='daily' id='daily-panel'><noscript>{e(ar['noscript'])}</noscript></div></div></section>
 <section class='sec home-only' id='featured'><div class='wrap'><div class='sec-head'><h2 data-i='feat.title'>{e(ar['feat.title'])}</h2><a class='btn alt' data-i='feat.all' href='/?view=games'>{e(ar['feat.all'])}</a></div><div class='fgrid' id='fgrid'>{featured}</div></div></section>
+<section class='sec home-only' id='worlds'><div class='wrap'><h2 data-i='worlds.title'>{e(ar['worlds.title'])}</h2><div class='wgrid'>{worlds}</div></div></section>
 <section class='sec' id='play'><div class='wrap'><div class='disc-head'><a class='btn-quiet disc-home' data-i='disc.home' href='/'>{e(ar['disc.home'])}</a></div><h2 data-i='games.title'>{e(ar['games.title'])}</h2>
 <div class='gsearch'><label class='sr' for='gsearch' data-i='disc.search'>{e(ar['disc.search'])}</label><input id='gsearch' type='search' autocomplete='off' data-ip='disc.search' placeholder='{e(ar['disc.search'])}'/></div>
 <p class='note' data-i='lang.note' hidden='hidden' id='lang-note'>{e(ar['lang.note'])}</p>

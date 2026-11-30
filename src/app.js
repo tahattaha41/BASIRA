@@ -47,6 +47,21 @@ var SFX=(function(){
   return {play:play,tone:tone,set:set,isOn:function(){return on;}};
 })();
 function ico(name,cls){var s=el('span','ico'+(cls?' '+cls:''));s.setAttribute('aria-hidden','true');s.innerHTML='<svg class="i3" aria-hidden="true" viewBox="0 0 96 96" focusable="false"><use href="#i3-'+name+'"></use></svg>';return s;}
+/* الشخصية المتحركة: مخلوق مستدير بعين كبيرة وفانوس صغير. أصلية (SVG)، حالات تعبير تتبدل بحسب أحداث اللعب. زخرفية للقارئ الآلي، والرسالة نص حقيقي بجانبها */
+var MOODS={welcome:{brow:'M30 33q8-5 16-1M54 31q8-4 16 1',mouth:'M40 66q10 8 20 0',pupil:[0,0]},think:{brow:'M30 34q8-8 16-3M54 28q8-1 16 3',mouth:'M42 68h16',pupil:[4,-4]},happy:{brow:'M30 31q8-6 16-1M54 30q8-5 16 1',mouth:'M36 62q14 16 28 0z',pupil:[0,2]},sad:{brow:'M30 29q8 5 16 3M54 32q8 2 16-3',mouth:'M40 72q10-8 20 0',pupil:[0,6]},hint:{brow:'M30 30q8-7 16-2M54 33q8-1 16 2',mouth:'M43 67q7 4 14-1',pupil:[-5,-3]},win:{brow:'M30 29q8-7 16-2M54 27q8-5 16 2',mouth:'M33 60q17 22 34 0z',pupil:[0,0]},cheer:{brow:'M30 32q8-3 16 0M54 32q8-3 16 0',mouth:'M38 66q12 10 24 0',pupil:[0,1]}};
+function mascot(mood,size){
+  var NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 100 100');s.setAttribute('class','mk');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');
+  if(size){s.style.width=size+'px';s.style.height=size+'px';}
+  s.innerHTML='<ellipse class="mk-sh" cx="50" cy="94" rx="24" ry="4"/><path class="mk-ant" d="M50 20V8"/><circle class="mk-lamp" cx="50" cy="7" r="5"/><path class="mk-body" d="M50 18c24 0 38 16 38 40 0 20-14 34-38 34S12 78 12 58c0-24 14-40 38-40z"/><ellipse class="mk-eye" cx="50" cy="50" rx="22" ry="19"/><circle class="mk-iris" cx="50" cy="50" r="11"/><circle class="mk-pupil" cx="50" cy="50" r="6"/><circle class="mk-glint" cx="46" cy="46" r="2.4"/><path class="mk-brow" d=""/><path class="mk-mouth" d=""/>';
+  setMood(s,mood);return s;
+}
+function setMood(s,mood){
+  var d=MOODS[mood]||MOODS.welcome;s.setAttribute('data-mood',mood in MOODS?mood:'welcome');
+  s.querySelector('.mk-brow').setAttribute('d',d.brow);s.querySelector('.mk-mouth').setAttribute('d',d.mouth);
+  var p=d.pupil,q=s.querySelectorAll('.mk-iris,.mk-pupil,.mk-glint');for(var i=0;i<q.length;i++)q[i].style.transform='translate('+p[0]+'px,'+p[1]+'px)';
+}
+function mkSay(mood,key,n){var w=el('div','mk-say');w.appendChild(mascot(mood,56));var t=el('span','mk-txt');
+  var k=key+(n?String(1+Math.floor(Math.random()*n)):'');tl(t,k);w.appendChild(t);return w;}
 function tick(){var s=el('span','tick');s.setAttribute('aria-hidden','true');s.innerHTML='<svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="11"/><path d="M6.5 12.5l4 4 7-8.5"/></svg>';return s;}
 function levelUp(host,n){
   var o=el('div','lvlup');o.setAttribute('role','status');
@@ -153,6 +168,7 @@ function mount(root,slug){
     if(PEND&&PEND.slug===slug&&!daily){var pe=PEND;PEND=null;var iv=el('div','g-invite');iv.appendChild(ico('trophy','hbi'));var ih=el('h3');ih.textContent=T('gc.title');iv.appendChild(ih);
       var ip=el('p','g-sub');ip.textContent=T('gc.invite',{g:T('g.'+slug+'.name'),s:pe.score,l:T('g.'+pe.level)});iv.appendChild(ip);
       var ia=el('div','g-act');ia.style.justifyContent='center';var ig=btn('','btn',function(){gcOpp=pe.score;chSeed=pe.seed;start(pe.level);});tl(ig,'gc.accept');ia.appendChild(ig);var io=btn('','btn alt',function(){PEND=null;intro();});tl(io,'gc.decline');ia.appendChild(io);iv.appendChild(ia);box.appendChild(iv);return;}
+    box.appendChild(mkSay('welcome','kk.hello'));
     var h=el('h3');tl(h,'g.'+slug+'.name');box.appendChild(h);
     box.appendChild(tl(el('p','g-sub'),'g.rules.'+slug));
     var st=(load().stats||{})[slug];
@@ -174,6 +190,7 @@ function mount(root,slug){
     box.textContent='';
     var e=el('div','g-end'+(r.pct>=PASS*100?' win':''));
     if(r.pct>=PASS*100){var wi=el('div','win-ico');wi.appendChild(ico('trophy'));e.appendChild(wi);}
+    e.appendChild(mkSay(r.pct>=PASS*100?'win':'cheer',r.pct>=PASS*100?'kk.win':'kk.try',2));
     e.appendChild(el('p','g-score',r.correct+' / '+r.total));
     e.appendChild(el('p','g-pts',r.pts+' '+T('g.points')));
     if(out.xp){var gain=el('span','g-gain');gain.textContent='+'+out.xp+' XP';gain.setAttribute('aria-hidden','true');e.appendChild(gain);}
@@ -236,6 +253,7 @@ function mount(root,slug){
         var s=el('strong',good?'ok':'bad');s.textContent=(good?T('g.correct'):(left<=0&&total?T('g.timeout'):T('g.wrong')))+' ';fb.appendChild(s);
         if(gain){fb.appendChild(el('span','g-gain','+'+gain+' '+T('g.points')+' '));}
         if(why)fb.appendChild(document.createTextNode(why));
+        var late=!good&&left<=0&&total;fb.appendChild(good?mkSay('happy','kk.ok',3):late?mkSay('think','kk.late'):mkSay('sad','kk.bad',3));
         var nb=btn('','btn',function(){i++;next();});tl(nb,i+1<items.length?'g.next':'g.finish');act.appendChild(nb);nb.focus();
       }
       var ctx={level:lvl,levelName:opt.levelName,penalty:function(n){pts=Math.max(0,pts-n);a2.textContent=T('g.score')+': '+pts+' · '+T('g.streak')+': '+streak;},
@@ -996,6 +1014,16 @@ function init(){
   [].forEach.call(document.querySelectorAll('.bsr-game[data-game]'),function(r){mount(r,r.getAttribute('data-game'));});
   var pk=document.getElementById('picker'),host=document.getElementById('play-host');
   (function(){var q=new URLSearchParams(location.search);if(q.get('view')==='games')document.documentElement.setAttribute('data-view','games');})();
+  (function(){ /* مشهد الهيرو: الشخصية تتابع المؤشر، وتتفاعل مع النقر، وتتغير حالتها */
+    var host=document.getElementById('scene-mk');if(!host)return;var m=mascot('welcome',260);host.appendChild(m);
+    var say=document.getElementById('scene-say'),seq=[['happy','kk.ok1'],['think','kk.late'],['hint','kk.hello'],['win','kk.win1'],['cheer','kk.try2'],['welcome','kk.hello']],k=0;
+    function look(x,y){var r=host.getBoundingClientRect(),dx=Math.max(-1,Math.min(1,(x-(r.left+r.width/2))/(innerWidth/2))),dy=Math.max(-1,Math.min(1,(y-(r.top+r.height/2))/(innerHeight/2)));
+      [].forEach.call(m.querySelectorAll('.mk-iris,.mk-pupil,.mk-glint'),function(n){n.style.transform='translate('+(dx*6).toFixed(1)+'px,'+(dy*5).toFixed(1)+'px)';});}
+    if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches)addEventListener('pointermove',function(e){if(m.getAttribute('data-mood')==='welcome')look(e.clientX,e.clientY);},{passive:true});
+    var sc=document.getElementById('scene');sc.setAttribute('role','button');sc.setAttribute('tabindex','0');sc.setAttribute('aria-label',T('scene.aria'));
+    function poke(){var s=seq[k%seq.length];k++;setMood(m,s[0]);if(say){tl(say,s[1]);}m.style.animation='none';void m.getBoundingClientRect();m.style.animation='';}
+    sc.addEventListener('click',poke);sc.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();poke();}});
+  })();
   (function(){ /* لعبة اليوم من القائمة المميزة: بحسب تاريخ اليوم الفعلي، ثابتة طوال اليوم */
     var fg=document.getElementById('fgrid');if(!fg)return;var cs=[].slice.call(fg.querySelectorAll('.fcard'));if(!cs.length)return;
     var d=new Date(),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),t=cs[day%cs.length];
