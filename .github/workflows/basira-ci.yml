@@ -71,6 +71,8 @@ jobs:
         run: python qa/admin_test.py
       - name: Lantern game
         run: python qa/lantern_test.py
+      - name: Mascot behaviour
+        run: python3 qa/mascot_test.py
       - name: Homepage and discover view
         run: python3 qa/home_test.py
       - name: Detective game (unique-solution proof + play-through)
