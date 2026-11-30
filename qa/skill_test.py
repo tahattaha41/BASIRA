@@ -9,7 +9,7 @@ def start(pg, slug, level='سهل'):
     pg.locator(f'#picker button[data-g={slug}]').click(); h = pg.locator('#play-host')
     h.locator('.g-chip', has_text=re.compile('^' + level + '$')).click(); h.get_by_role('button', name='ابدأ').click(); return h
 with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(URL); pg.wait_for_timeout(300)
+    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
     # برج: أسقط دائماً حين تتطابق الكتلة (بالتحكم في موضعها عبر المحاكاة بالوقت الحقيقي: نحاول عدة مرات ونتأكد أن اللعبة تنتهي وتسجل)
     h = start(pg, 'stack')
     check(pg.locator('.stk-b').count() == 2, 'stack: base block and moving block present')

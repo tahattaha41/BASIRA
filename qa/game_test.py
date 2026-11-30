@@ -20,10 +20,10 @@ for s in BANK['mem']:
     for x, y in s['pairs']: PAIR[x] = y; PAIR[y] = x
 T0 = datetime.datetime(2026, 11, 23, 12, 0, 0)
 
-def page(b, t=T0, lang=None):
+def page(b, t=T0, lang=None, home=False):
     pg = b.new_page(viewport={'width': 390, 'height': 900}); pg.clock.install(time=t)
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg._errs = errs
-    pg.goto(URL + ('?lang=' + lang if lang else '')); return pg
+    pg.goto(URL + ('' if home else '?view=games') + (('?' if home else '&') + 'lang=' + lang if lang else '')); return pg
 def pick_game(pg, slug, level):
     pg.locator(f'#picker button[data-g={slug}]').click()
     host = pg.locator('#play-host')
@@ -167,6 +167,7 @@ with sync_playwright() as p:
     check('all' in store(pg)['ach'], 'achievement: five different games played')
 
     # --- لوحة التقدم
+    pg.goto(URL); pg.wait_for_timeout(300)  # اللوحات في الرئيسية
     pr = pg.locator('#profile-panel')
     check('المستوى' in pr.inner_text(), 'profile shows level')
     check(pr.locator('.pf-ach li.on').count() >= 5 and pr.locator('.pf-ach li.off').count() >= 1, 'profile shows unlocked and locked achievements')
@@ -193,10 +194,10 @@ with sync_playwright() as p:
     d.get_by_role('button', name=re.compile('أعد المحاولة')).click()
     for i in range(5): d.locator('.g-opt[data-ok="0"], .g-opt[data-v]').first.click(); nxt(d)
     check(store(pg)['xp'] == xp1, 'replaying the daily challenge gives no extra XP')
-    pg2 = page(b); d2 = pg2.locator('#daily-panel'); d2.get_by_role('button', name='ابدأ التحدي').click()
+    pg2 = page(b, home=True); d2 = pg2.locator('#daily-panel'); d2.get_by_role('button', name='ابدأ التحدي').click()
     check(d2.locator('.g-q').inner_text() == qs[0], 'same day => same first daily question for every player')
     # --- تحدي صديق عبر رابط: نفس التاريخ والبذرة، ومقارنة النتيجة محلياً
-    pg4 = page(b); pg4.goto(URL + '?challenge=2026-11-23&score=999')
+    pg4 = page(b, home=True); pg4.goto(URL + '?challenge=2026-11-23&score=999')
     d4 = pg4.locator('#daily-panel')
     check('999' in d4.inner_text() and 'يتحداك' in d4.inner_text(), 'friend challenge link shows inviter score and date')
     d4.get_by_role('button', name='ابدأ التحدي').click()
@@ -208,7 +209,7 @@ with sync_playwright() as p:
         nxt(d4)
     check('نتيجة صديقك: 999' in d4.inner_text() and 'صديقك حقق نتيجة أعلى' in d4.inner_text(), 'friend challenge compares local scores without claiming anti-cheat')
     check(d4.get_by_role('button', name='تحدَّ صديقاً').count() == 1, 'completed challenge offers a share link')
-    pg3 = page(b, T0 + datetime.timedelta(days=1)); d3 = pg3.locator('#daily-panel'); d3.get_by_role('button', name='ابدأ التحدي').click()
+    pg3 = page(b, T0 + datetime.timedelta(days=1), home=True); d3 = pg3.locator('#daily-panel'); d3.get_by_role('button', name='ابدأ التحدي').click()
     qs3 = []
     for i in range(5):
         q = d3.locator('.g-q').inner_text(); qs3.append(q)
@@ -219,7 +220,7 @@ with sync_playwright() as p:
     pe = page(b, lang='en'); pe.locator('#picker button[data-g=mcq]').click(); h = pe.locator('#play-host')
     pe.locator('#picker button[data-g=mcq]').click()
     check(h.get_by_role('button', name='Start').count() == 1 and h.locator('.g-chip', has_text='Easy').count() == 1, 'English game UI (Start, Easy)')
-    check(pe.locator('#daily-panel h2').inner_text() == "Today's challenge", 'English daily panel')
+    check(pe.locator('#daily-panel h2').text_content() == "Today's challenge", 'English daily panel')
     # --- صفحات الألعاب المستقلة
     check(pg.locator('[data-slug=mcq] .bsr-game h3').count() == 1 and pg.locator('[data-slug=memory] .bsr-game h3').count() == 1, 'standalone game pages mount')
     check(not pg._errs and not pg2._errs and not pg3._errs and not pe._errs, 'no JS errors ' + str(pg._errs))

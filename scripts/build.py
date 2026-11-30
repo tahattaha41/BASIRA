@@ -84,36 +84,42 @@ def home(site, ar):
     icon_ids = ['science', 'history', 'geography', 'technology', 'culture', 'logic', 'language', 'space']
     topics = ''.join(f"<li><a href='/search/label/{quote(n)}'>{icons3d.use(icon_ids[i], 'topic-icon i3')}<b data-i='t.{e(n)}'>{e(ar['t.' + n])}</b><span>{e(d)}</span></a></li>" for i, (n, d) in enumerate(site['topics']))
     icons = icons3d.sprite()
-    def mrow(gs):
-        one = ''.join(f"<span class='mq-chip'>{icons3d.use(g[0], 'i3')}<b data-i='g.{g[0]}.name'>{e(ar[f'g.{g[0]}.name'])}</b></span>" for g in gs)
-        return f"<div class='mq-row'><div class='mq-track'>{one * 3}</div></div>"
-    marq = mrow(site['games'][:5]) + mrow(site['games'][5:])
+    FEAT = ['detective', 'mirrors', 'swarm', 'flip', 'lantern', 'mcq', 'merge', 'pathmem']
+    def fcard(slug, big=False):
+        g = next(x for x in site['games'] if x[0] == slug)
+        return (f"<a class='fcard' data-g='{slug}' href='/?game={slug}'>"
+                f"<span class='fart'>{icons3d.use(slug, 'i3 big')}</span>"
+                f"<span class='fbody'><b data-i='g.{slug}.name'>{e(ar[f'g.{slug}.name'])}</b><small data-i='g.{slug}.desc'>{e(ar[f'g.{slug}.desc'])}</small></span>"
+                f"<span class='fplay' data-i='card.play'>{e(ar['card.play'])}</span></a>")
+    featured = ''.join(fcard(x) for x in FEAT)
     verify_url = site.get('published_urls', {}).get('how-we-verify', '')
-    verify = ("<section class='sec'><div class='wrap'><div class='verify'><div><h2 data-i='verify.title'>%s</h2><p data-i='verify.text'>%s</p></div>"
+    verify = ("<section class='sec home-only'><div class='wrap'><div class='verify'><div><h2 data-i='verify.title'>%s</h2><p data-i='verify.text'>%s</p></div>"
               "<a class='btn alt' data-i='verify.link' href='%s'>%s</a></div></div></section>"
               % (e(ar['verify.title']), e(ar['verify.text']), e(verify_url), e(ar['verify.link']))) if verify_url else ''
     return f"""{icons}
-<section class='hero'><div class='wrap hero-grid'><div class='hero-txt'>
+<section class='hero home-only'><div class='wrap hero-grid'><div class='hero-txt'>
 <p class='hero-badge'><span class='pulse-dot'></span><span data-i='hero.badge'>{e(ar['hero.badge'])}</span></p>
 <h1 class='mask-in' data-i='hero.title'>{e(ar['hero.title'])}</h1>
 <p class='lede' data-i='hero.lede'>{e(ar['hero.lede'])}</p>
-<div class='cta'><a class='btn' data-i='hero.cta' href='#play'>{e(ar['hero.cta'])}</a><a class='btn alt' data-i='hero.cta2' href='#topics'>{e(ar['hero.cta2'])}</a></div>
+<div class='cta'><a class='btn' data-i='hero.cta' href='/?game={FEAT[0]}' id='cta-start'>{e(ar['hero.cta'])}</a><a class='btn alt' data-i='hero.cta2' href='/?view=games'>{e(ar['hero.cta2'])}</a></div>
 <ul class='hstats'><li data-i='hero.s1'>{e(ar['hero.s1'])}</li><li data-i='hero.s2'>{e(ar['hero.s2'])}</li><li data-i='hero.s3'>{e(ar['hero.s3'])}</li></ul>
 <div class='pstrip' id='pstrip' aria-live='polite'></div>
 </div><div class='hero-vis'>{STAGE}</div></div></section>
-<section class='mq' aria-hidden='true'>{marq}</section>
-<section class='sec manifesto'><div class='wrap'><p class='scrub' data-i='manifesto.text'>{e(ar['manifesto.text'])}</p></div></section>
-<section class='sec' id='habit'><div class='wrap'><div class='habit' id='habit-panel'></div></div></section>
-<section class='sec' id='daily'><div class='wrap'><div class='daily' id='daily-panel'><noscript>{e(ar['noscript'])}</noscript></div></div></section>
-<section class='sec' id='play'><div class='wrap'><h2 data-i='games.title'>{e(ar['games.title'])}</h2>
+<section class='sec manifesto home-only'><div class='wrap'><p class='scrub' data-i='manifesto.text'>{e(ar['manifesto.text'])}</p></div></section>
+<section class='sec home-only' id='habit'><div class='wrap'><div class='habit' id='habit-panel'></div></div></section>
+<section class='sec home-only' id='daily'><div class='wrap'><div class='daily' id='daily-panel'><noscript>{e(ar['noscript'])}</noscript></div></div></section>
+<section class='sec home-only' id='featured'><div class='wrap'><div class='sec-head'><h2 data-i='feat.title'>{e(ar['feat.title'])}</h2><a class='btn alt' data-i='feat.all' href='/?view=games'>{e(ar['feat.all'])}</a></div><div class='fgrid' id='fgrid'>{featured}</div></div></section>
+<section class='sec' id='play'><div class='wrap'><div class='disc-head'><a class='btn-quiet disc-home' data-i='disc.home' href='/'>{e(ar['disc.home'])}</a></div><h2 data-i='games.title'>{e(ar['games.title'])}</h2>
+<div class='gsearch'><label class='sr' for='gsearch' data-i='disc.search'>{e(ar['disc.search'])}</label><input id='gsearch' type='search' autocomplete='off' data-ip='disc.search' placeholder='{e(ar['disc.search'])}'/></div>
 <p class='note' data-i='lang.note' hidden='hidden' id='lang-note'>{e(ar['lang.note'])}</p>
 <div class='gfilters' role='group' aria-label='filter'>{filters}</div>
 <div class='picker' id='picker'>{pills}</div>
+<p class='note gempty' id='gempty' hidden='hidden' data-i='disc.empty'>{e(ar['disc.empty'])}</p>
 <p class='more-title' data-i='view.more'>{e(ar['view.more'])}</p>
 <div class='bsr-game' id='play-host'><noscript>{e(ar['noscript'])}</noscript></div>
 </div></section>
-<section class='sec' id='progress'><div class='wrap'><div class='profile' id='profile-panel'></div></div></section>
-<section class='sec' id='topics'><div class='wrap'><h2 data-i='topics.title'>{e(ar['topics.title'])}</h2><ul class='topics'>{topics}</ul></div></section>
+<section class='sec home-only' id='progress'><div class='wrap'><div class='profile' id='profile-panel'></div></div></section>
+<section class='sec home-only' id='topics'><div class='wrap'><h2 data-i='topics.title'>{e(ar['topics.title'])}</h2><ul class='topics'>{topics}</ul></div></section>
 {verify}"""
 
 

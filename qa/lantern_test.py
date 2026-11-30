@@ -20,7 +20,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for vp, name in (({'width': 390, 'height': 844}, 'phone'), ({'width': 1280, 'height': 800}, 'desktop')):
         pg = b.new_page(viewport=vp); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.goto(URL); pg.wait_for_timeout(250)
+        pg.goto(URL + '?view=games'); pg.wait_for_timeout(250)
         pg.locator('#picker button[data-g=lantern]').click(); h = pg.locator('#play-host'); h.locator('.g-chip', has_text='سهل').click(); h.get_by_role('button', name='ابدأ').click()
         h.locator('canvas.ltn').wait_for(); s = S(pg)
         check(len(s['ff']) == 4 and sum(f['ok'] for f in s['ff']) == 1 and s['bats'] >= 1, f'lantern ({name}): four fireflies, one correct, bats present')
@@ -42,7 +42,7 @@ with sync_playwright() as p:
         check(pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), f'no horizontal overflow ({name})')
         check(not errs, f'no page errors ({name}) {errs[:1]}')
     # keyboard
-    pk = b.new_page(viewport={'width': 390, 'height': 844}); pk.goto(URL); pk.wait_for_timeout(250)
+    pk = b.new_page(viewport={'width': 390, 'height': 844}); pk.goto(URL + '?view=games'); pk.wait_for_timeout(250)
     pk.locator('#picker button[data-g=lantern]').click(); hk = pk.locator('#play-host'); hk.locator('.g-chip', has_text='سهل').click(); hk.get_by_role('button', name='ابدأ').click(); hk.locator('canvas.ltn').wait_for()
     x0 = S(pk)['owl']['x']; pk.keyboard.down('ArrowLeft'); pk.wait_for_timeout(700); pk.keyboard.up('ArrowLeft'); pk.wait_for_timeout(300)
     check(S(pk)['owl']['x'] != x0, 'arrow keys move the owl')

@@ -13,7 +13,7 @@ with sync_playwright() as p:
         slug, name = g[0], g[1]; pg = b.new_page(viewport={'width': 360, 'height': 740}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         res = {'start': 'فشل', 'layout': 'فشل', 'rules': 'فشل'}
         try:
-            pg.goto(URL); pg.wait_for_timeout(200); pg.locator('#picker button[data-g=%s]' % slug).click(); h = pg.locator('#play-host')
+            pg.goto(URL + '?view=games'); pg.wait_for_timeout(200); pg.locator('#picker button[data-g=%s]' % slug).click(); h = pg.locator('#play-host')
             res['rules'] = 'اجتاز' if len(h.locator('.g-rules, .g-intro, p').all_inner_texts()) and len(' '.join(h.inner_text().split())) > 40 else 'فشل'
             chip = h.locator('.g-chip').first
             if chip.count(): chip.click()

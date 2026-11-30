@@ -7,7 +7,7 @@ def check(c, m):
     if not c: fails.append(m)
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(URL); pg.wait_for_timeout(300)
+    pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
     E = lambda js: pg.evaluate(js)
     s = lambda days, now: E("BSR.engine.streakInfo({days:%s},'%s')" % (days, now))
     check(s('{}', '2026-11-20')['streak'] == 0, 'no days => streak 0')
@@ -29,11 +29,11 @@ with sync_playwright() as p:
     check(E("BSR.engine.importCode('not-a-code')") is False and E("BSR.engine.importCode('%s')" % __import__('base64').b64encode(b'[1]').decode()) is False, 'bad codes are rejected, state untouched')
     check(E("JSON.parse(localStorage.getItem('basira.v2')).xp") == 77, 'rejected import keeps progress')
     # لعب جولة فعلية ثم ظهور السلسلة في اللوحة
-    pg.evaluate('localStorage.clear()'); pg.goto(URL); pg.wait_for_timeout(300)
+    pg.evaluate('localStorage.clear()'); pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
     pg.locator('#picker button[data-g=mcq]').click(); h = pg.locator('#play-host'); h.get_by_role('button', name='ابدأ').click()
     for i in range(10):
         h.locator('.g-opt').first.click(); h.locator('.g-act .btn').last.click()
-    pg.go_back(); pg.wait_for_timeout(300)
+    pg.goto(URL); pg.wait_for_timeout(300)
     st = E("JSON.parse(localStorage.getItem('basira.v2')).days")
     check(sum(st.values()) == 1, 'a played round is counted in today ' + str(st))
     check(pg.locator('#habit-panel .hb-n').inner_text() == '1', 'panel shows 1-day streak')

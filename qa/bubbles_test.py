@@ -7,7 +7,7 @@ def check(c, m):
     if not c: fails.append(m)
 with sync_playwright() as p:
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(URL); pg.wait_for_timeout(300)
+    pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
     pg.locator('#picker button[data-g=bubbles]').click(); h = pg.locator('#play-host')
     h.locator('.g-chip', has_text='سهل').click(); h.get_by_role('button', name='ابدأ').click()
     check(h.locator('.bub').count() == 4 and h.locator('.bub[data-ok="1"]').count() == 1, 'four bubbles, exactly one correct')
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('.bub[data-ok=\"0\"]').click()")
     check(h.locator('.bub.bad').count() == 1 and h.locator('.bub.ok').count() == 1, 'wrong pop marks it and reveals the right one')
     check(pg.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), 'no horizontal overflow')
-    pr = b.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='reduce'); pr.goto(URL)
+    pr = b.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='reduce'); pr.goto(URL + '?view=games')
     pr.locator('#picker button[data-g=bubbles]').click(); pr.locator('#play-host').get_by_role('button', name='ابدأ').click()
     a = pr.evaluate("document.querySelector('.bub').style.transform"); pr.wait_for_timeout(400)
     check(a == pr.evaluate("document.querySelector('.bub').style.transform"), 'reduced motion: bubbles stay still')

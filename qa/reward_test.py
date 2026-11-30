@@ -32,7 +32,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 390, 'height': 900})
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.add_init_script("if(!localStorage.getItem('basira.v2'))localStorage.setItem('basira.v2',JSON.stringify({xp:45,stats:{},seen:{},hist:[],ach:{}}))")
-    pg.goto(URL); pg.wait_for_timeout(300)
+    pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
     host, ticks = play_round(pg)
     check(ticks == 1, 'correct answer shows an animated check mark')
     check(host.locator('.g-end.win').count() == 1, 'win screen shown on pass')
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     check(errs == [], 'no JS errors ' + str(errs))
     # تقليل الحركة
     pg2 = b.new_page(viewport={'width': 390, 'height': 900}, reduced_motion='reduce')
-    pg2.goto(URL); pg2.wait_for_timeout(200)
+    pg2.goto(URL + '?view=games'); pg2.wait_for_timeout(200)
     check(pg2.evaluate("getComputedStyle(document.querySelector('.gcard svg')).animationName") == 'none', 'reduced motion disables icon animation')
     b.close()
 print('FAILED' if fails else 'ALL PASS'); sys.exit(1 if fails else 0)
