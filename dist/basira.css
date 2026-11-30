@@ -640,3 +640,35 @@ html:not([data-view=games]):not(.view-game) #play{display:none}
 .w-ic{display:flex;gap:8px;margin-bottom:4px}.wi .i3{height:44px;width:44px}
 .w-n{margin-top:auto;font-weight:700;font-size:14px;opacity:.85}
 @media(prefers-reduced-motion:reduce){.world{transition:none}}
+/* ===== مفاتيح الاختيار (MCQ): لوحة بمفاتيح ملوّنة بحروف بدل مستطيلات متكررة ===== */
+.bsr-game[data-game=mcq] .g-q,#daily-panel .g-q{font-size:clamp(20px,5vw,26px);line-height:1.5;padding:18px 20px;border-radius:24px;background:var(--bg);border:1px solid var(--line);margin:0 0 16px}
+.bsr-game[data-game=mcq] .g-opts,#daily-panel .g-opts{grid-template-columns:1fr 1fr;gap:12px}
+.bsr-game[data-game=mcq] .g-opt,#daily-panel .g-opts .g-opt{--kc:#FF735C;position:relative;display:flex;align-items:center;gap:10px;min-height:76px;padding:12px 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);font-weight:600;line-height:1.4;animation:opt-in .4s cubic-bezier(.2,.8,.2,1) both}
+.bsr-game[data-game=mcq] .g-opt:nth-child(2),#daily-panel .g-opts .g-opt:nth-child(2){--kc:#B8F36B;animation-delay:.06s}
+.bsr-game[data-game=mcq] .g-opt:nth-child(3),#daily-panel .g-opts .g-opt:nth-child(3){--kc:#8FC7FF;animation-delay:.12s}
+.bsr-game[data-game=mcq] .g-opt:nth-child(4),#daily-panel .g-opts .g-opt:nth-child(4){--kc:#F5F2E9;animation-delay:.18s}
+.bsr-game[data-game=mcq] .g-opt::before,#daily-panel .g-opts .g-opt::before{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--kc);color:#101828;font-weight:800;content:"أ"}
+html[dir=ltr] .bsr-game[data-game=mcq] .g-opt::before,html[dir=ltr] #daily-panel .g-opts .g-opt::before{content:"A"}
+.bsr-game[data-game=mcq] .g-opt:nth-child(2)::before,#daily-panel .g-opts .g-opt:nth-child(2)::before{content:"ب"}
+.bsr-game[data-game=mcq] .g-opt:nth-child(3)::before,#daily-panel .g-opts .g-opt:nth-child(3)::before{content:"ج"}
+.bsr-game[data-game=mcq] .g-opt:nth-child(4)::before,#daily-panel .g-opts .g-opt:nth-child(4)::before{content:"د"}
+html[dir=ltr] .bsr-game[data-game=mcq] .g-opt:nth-child(2)::before,html[dir=ltr] #daily-panel .g-opts .g-opt:nth-child(2)::before{content:"B"}
+html[dir=ltr] .bsr-game[data-game=mcq] .g-opt:nth-child(3)::before,html[dir=ltr] #daily-panel .g-opts .g-opt:nth-child(3)::before{content:"C"}
+html[dir=ltr] .bsr-game[data-game=mcq] .g-opt:nth-child(4)::before,html[dir=ltr] #daily-panel .g-opts .g-opt:nth-child(4)::before{content:"D"}
+.bsr-game[data-game=mcq] .g-opt:hover:not(:disabled),#daily-panel .g-opts .g-opt:hover:not(:disabled){transform:translateY(-3px);border-color:var(--kc)}
+.bsr-game[data-game=mcq] .g-opt:active:not(:disabled){transform:scale(.97)}
+.bsr-game[data-game=mcq] .g-opt.ok::after,.bsr-game[data-game=mcq] .g-opt.bad::after,#daily-panel .g-opt.ok::after,#daily-panel .g-opt.bad::after{margin-inline-start:auto;font-weight:800;font-size:20px}
+.bsr-game[data-game=mcq] .g-opt.ok::after,#daily-panel .g-opt.ok::after{content:"✓";color:var(--ok)}
+.bsr-game[data-game=mcq] .g-opt.bad::after,#daily-panel .g-opt.bad::after{content:"✕";color:var(--bad)}
+@keyframes opt-in{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@media(max-width:340px){.bsr-game[data-game=mcq] .g-opts,#daily-panel .g-opts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.bsr-game[data-game=mcq] .g-opt,#daily-panel .g-opts .g-opt{animation:none}}
+/* ===== بيئات اللعب: كل عائلة ألعاب لها مشهد خلفي مرسوم بالـCSS ===== */
+.view-game #play-host{position:relative;overflow:hidden}
+.view-game #play-host>*{position:relative;z-index:1}
+.view-game #play-host::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55}
+.view-game #play-host[data-game=lantern]::before,.view-game #play-host[data-game=swarm]::before,.view-game #play-host[data-game=simon]::before,.view-game #play-host[data-game=pathmem]::before,.view-game #play-host[data-game=rhythm]::before{background:radial-gradient(circle at 18% 22%,#fff 0 1px,transparent 1.6px) 0 0/70px 70px,radial-gradient(circle at 62% 64%,#fff 0 1.2px,transparent 1.8px) 0 0/90px 90px,radial-gradient(ellipse at 50% 120%,color-mix(in srgb,var(--g,#B8F36B) 40%,transparent),transparent 60%);opacity:.35}
+.view-game #play-host[data-game=detective]::before{background:linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.05) 47px 48px) 0 0/48px 100%,radial-gradient(ellipse 60% 40% at 85% 0,color-mix(in srgb,var(--g,#FF9F8A) 45%,transparent),transparent 70%);opacity:.8}
+.view-game #play-host:is([data-game=math],[data-game=compare],[data-game=count],[data-game=schulte],[data-game=odd],[data-game=multiples],[data-game=digits],[data-game=revdigits],[data-game=merge],[data-game=opsign],[data-game=numline],[data-game=shades],[data-game=intruder],[data-game=stroop],[data-game=pattern],[data-game=stack])::before{background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px;opacity:.45;-webkit-mask-image:linear-gradient(#000,transparent 70%);mask-image:linear-gradient(#000,transparent 70%)}
+.view-game #play-host:is([data-game=word],[data-game=order],[data-game=mcq])::before{background:repeating-linear-gradient(transparent 0 35px,var(--line) 35px 36px);opacity:.35;-webkit-mask-image:linear-gradient(#000,transparent 60%);mask-image:linear-gradient(#000,transparent 60%)}
+.view-game #play-host:is([data-game=flip],[data-game=mirrors],[data-game=bubbles],[data-game=memory])::before{background:radial-gradient(circle at 100% 0,color-mix(in srgb,var(--g,#8FC7FF) 35%,transparent) 0 22%,transparent 23%),radial-gradient(circle at 0 100%,color-mix(in srgb,var(--g,#8FC7FF) 28%,transparent) 0 18%,transparent 19%);opacity:.8}
