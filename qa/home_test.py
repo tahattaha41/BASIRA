@@ -5,6 +5,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 URL = (ROOT / 'preview/index.html').as_uri()
+import json
+NGAMES = len(json.loads((ROOT / 'src/site.json').read_text(encoding='utf-8'))['games'])
 fails = []
 def check(c, m):
     print(('ok   ' if c else 'FAIL ') + m)
@@ -37,7 +39,7 @@ with sync_playwright() as p:
     check(pg.locator('#play-host h3[data-i="g.detective.name"]').count() == 1, 'game url survives reload')
     # صفحة الاكتشاف
     pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
-    check(pg.locator('#picker .gcard:visible').count() == 29, 'discover shows all 29 games')
+    check(pg.locator('#picker .gcard:visible').count() == NGAMES, f'discover shows all {NGAMES} games')
     check(pg.locator('#fgrid:visible').count() == 0 and pg.locator('.hero:visible').count() == 0, 'discover hides hero and featured')
     pg.fill('#gsearch', 'المحقق'); pg.wait_for_timeout(100)
     vis = pg.locator('#picker .gcard:visible')
@@ -46,11 +48,11 @@ with sync_playwright() as p:
     check(pg.locator('#picker .gcard:visible').count() == 0 and pg.locator('#gempty:visible').count() == 1, 'empty search shows the empty state')
     pg.fill('#gsearch', ''); pg.locator('.gfilter[data-f=memory]').click()
     n = pg.locator('#picker .gcard:visible').count()
-    check(0 < n < 29 and pg.locator('#gempty:visible').count() == 0, f'memory filter narrows the grid ({n})')
+    check(0 < n < NGAMES and pg.locator('#gempty:visible').count() == 0, f'memory filter narrows the grid ({n})')
     pg.fill('#gsearch', 'ذاكرة'); pg.wait_for_timeout(100)
     check(pg.locator('#picker .gcard:visible').count() <= n, 'search and filter combine')
     pg.fill('#gsearch', ''); pg.locator('.gfilter[data-f=all]').click()
-    check(pg.locator('#picker .gcard:visible').count() == 29, 'reset returns all 29')
+    check(pg.locator('#picker .gcard:visible').count() == NGAMES, f'reset returns all {NGAMES}')
     pg.goto(URL + '?view=games&cat=speed'); pg.wait_for_timeout(300)
     check(pg.locator('.gfilter[data-f=speed][aria-pressed=true]').count() == 1, 'cat param preselects the filter')
     # بطاقة -> لعبة -> رجوع

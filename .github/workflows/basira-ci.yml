@@ -37,6 +37,8 @@ jobs:
           BASIRA_RELEASE_STRICT: ${{ inputs.strict_release_check && '1' || '0' }}
           BASIRA_CONTACT_EMAIL: ${{ secrets.BASIRA_CONTACT_EMAIL }}
         run: python scripts/release_preflight.py
+      - name: Engine logic tests (Node, no DOM)
+        run: node tests/engine.test.js
       - name: Static theme tests
         run: python qa/test_theme.py
       - name: Content tests (8 sections, 500+ words, sources, computed examples)
@@ -78,6 +80,8 @@ jobs:
       - name: Real-skill games (swarm, flip, mirrors)
         timeout-minutes: 6
         run: python qa/real_test.py
+      - name: Shift maze (keyboard, touch, doors, gates, character)
+        run: python3 qa/maze_test.py
       - name: Analytics snippet test
         run: python qa/ga_test.py
       - name: Embedded admin page

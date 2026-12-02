@@ -460,7 +460,17 @@ def i_detective():
     return s
 
 
+def i_maze():
+    s = shadow(48, 89, 30)
+    s += ext(rrect(12, 12, 72, 72, 12), 'navy', 5)
+    s += "<path d='M24 24H72V48H40V72H24' fill='none' stroke='#8FA3CC' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.75'/>"
+    s += disc(30, 66, 9, 'amber', 3)
+    s += "<path d='M56 66H72' stroke='#B8F36B' stroke-width='6' stroke-linecap='round'/>"
+    return s
+
+
 ICONS = {
+    'maze': i_maze,
     'detective': i_detective,
     'swarm': i_swarm, 'flip': i_flip, 'mirrors': i_mirrors,
     'lantern': i_lantern,

@@ -1,6 +1,9 @@
 import sys, pathlib
 from playwright.sync_api import sync_playwright
 URL = pathlib.Path(__file__).resolve().parent.parent.joinpath('preview/index.html').as_uri()
+import json
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+NGAMES = len(json.loads((ROOT / 'src/site.json').read_text(encoding='utf-8'))['games'])
 fails = []
 def check(c, m):
     print(('ok   ' if c else 'FAIL ') + m)
@@ -16,11 +19,11 @@ with sync_playwright() as p:
         pg.close()
     pg = b.new_page(viewport={'width': 390, 'height': 844}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(URL + '?view=games'); pg.wait_for_timeout(300)
-    check(pg.locator('#picker .gcard').count() == 29, '29 game cards')
+    check(pg.locator('#picker .gcard').count() == NGAMES, f'{NGAMES} game cards')
     check(pg.evaluate("!document.body.className.includes('view-game')") and not pg.locator('#play-host').is_visible(), 'home shows no game until one is chosen')
     pg.locator('.gfilter[data-f=speed]').click()
     vis = pg.evaluate("[...document.querySelectorAll('#picker .gcard')].filter(c=>c.offsetParent).map(c=>c.dataset.g)")
-    check(0 < len(vis) < 29 and 'mcq' not in vis and 'math' in vis, 'speed filter narrows the cards ' + str(vis))
+    check(0 < len(vis) < NGAMES and 'mcq' not in vis and 'math' in vis, 'speed filter narrows the cards ' + str(vis))
     pg.locator('.gfilter[data-f=all]').click()
     for g in GAMES:
         pg.locator(f'#picker button[data-g={g}]').click(); pg.wait_for_timeout(150)

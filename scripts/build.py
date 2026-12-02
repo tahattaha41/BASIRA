@@ -68,8 +68,8 @@ STAGE = stage()
 
 def home(site, ar):
     CATS = {'mcq': 'knowledge', 'order': 'knowledge logic', 'memory': 'memory', 'word': 'knowledge logic',
-            'math': 'speed logic', 'pattern': 'logic', 'simon': 'memory', 'bubbles': 'knowledge speed', 'stroop': 'speed logic', 'compare': 'speed logic', 'count': 'memory speed', 'schulte': 'speed logic', 'odd': 'logic speed', 'multiples': 'logic speed', 'digits': 'memory', 'stack': 'speed logic', 'rhythm': 'speed', 'merge': 'logic', 'opsign': 'logic speed', 'numline': 'logic', 'pathmem': 'memory', 'revdigits': 'memory', 'shades': 'logic speed', 'intruder': 'logic speed', 'lantern': 'knowledge speed', 'swarm': 'speed', 'flip': 'speed', 'mirrors': 'logic', 'detective': 'logic', }
-    NEW = {'math', 'pattern', 'simon', 'bubbles', 'stroop', 'compare', 'count', 'schulte', 'odd', 'multiples', 'digits', 'stack', 'rhythm', 'merge', 'opsign', 'numline', 'pathmem', 'revdigits', 'shades', 'intruder', 'lantern', 'swarm', 'flip', 'mirrors', 'detective'}; CHAL = set()
+            'math': 'speed logic', 'pattern': 'logic', 'simon': 'memory', 'bubbles': 'knowledge speed', 'stroop': 'speed logic', 'compare': 'speed logic', 'count': 'memory speed', 'schulte': 'speed logic', 'odd': 'logic speed', 'multiples': 'logic speed', 'digits': 'memory', 'stack': 'speed logic', 'rhythm': 'speed', 'merge': 'logic', 'opsign': 'logic speed', 'numline': 'logic', 'pathmem': 'memory', 'revdigits': 'memory', 'shades': 'logic speed', 'intruder': 'logic speed', 'lantern': 'knowledge speed', 'swarm': 'speed', 'flip': 'speed', 'mirrors': 'logic', 'detective': 'logic', 'maze': 'logic', }
+    NEW = {'math', 'pattern', 'simon', 'bubbles', 'stroop', 'compare', 'count', 'schulte', 'odd', 'multiples', 'digits', 'stack', 'rhythm', 'merge', 'opsign', 'numline', 'pathmem', 'revdigits', 'shades', 'intruder', 'lantern', 'swarm', 'flip', 'mirrors', 'detective', 'maze'}; CHAL = set()
     DIFF = {'سهل': 1, 'متوسط': 2, 'صعب': 3}
     def card(g):
         slug = g[0]; d = DIFF.get(g[3], 2)
@@ -161,7 +161,9 @@ def build():
     css, lg = read('app.css'), logo()
     bank = json.dumps(json.loads(read('data/bank.json')), ensure_ascii=False, separators=(',', ':'))
     meta = json.dumps([g[:4] for g in site['games']], ensure_ascii=False, separators=(',', ':'))
-    js = read('i18n.js').replace('{{I18N_JSON}}', json.dumps(dic, ensure_ascii=False, separators=(',', ':'))) + '\n' + read('app.js').replace('{{BANK_JSON}}', bank).replace('{{GAMES_META}}', meta)
+    engine = '\n'.join(read('engine/' + f) for f in ('core.js', 'maze.js', 'character.js'))
+    mazes = json.dumps(json.loads(read('data/maze.json')), ensure_ascii=False, separators=(',', ':'))
+    js = read('i18n.js').replace('{{I18N_JSON}}', json.dumps(dic, ensure_ascii=False, separators=(',', ':'))) + '\n' + engine + '\n' + read('app.js').replace('{{BANK_JSON}}', bank).replace('{{MAZE_JSON}}', mazes).replace('{{GAMES_META}}', meta)
     for n, t in (('css', css), ('js', js)):
         assert ']]>' not in t, n + ' contains CDATA terminator'
     # Public main-branch assets allow an installed Blogger theme to receive CSS/game updates without re-uploading XML.

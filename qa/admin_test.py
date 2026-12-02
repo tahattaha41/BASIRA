@@ -3,6 +3,8 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = ROOT.joinpath('dist/admin/index.html').as_uri()
 BANK = json.loads(ROOT.joinpath('src/data/bank.json').read_text(encoding='utf8'))
+import json
+NGAMES = len(json.loads((ROOT / 'src/site.json').read_text(encoding='utf-8'))['games'])
 fails = []
 def check(c, m):
     print(('ok   ' if c else 'FAIL ') + m)
@@ -50,7 +52,7 @@ with sync_playwright() as p:
         pg.goto(URL + '#/articles'); pg.wait_for_timeout(400)
         check(pg.locator('tbody tr').count() == 8, 'articles: 8 rows'); check(pg.locator('.tag.ok', has_text='منشور').count() == 1, 'articles: only the post that is live on the feed is marked published')
         pg.fill('main input[aria-label="بحث"]', 'رشيد'); check(pg.locator('tbody tr').count() == 1, 'articles: search narrows to 1')
-        pg.goto(URL + '#/games'); check(pg.locator('tbody tr').count() == 29 or pg.locator('tbody tr').count() >= 21, 'games: all games listed (%d)' % pg.locator('tbody tr').count())
+        pg.goto(URL + '#/games'); check(pg.locator('tbody tr').count() == NGAMES or pg.locator('tbody tr').count() >= 21, 'games: all games listed (%d)' % pg.locator('tbody tr').count())
         # بنك الأسئلة
         pg.goto(URL + '#/bank'); pg.wait_for_timeout(200)
         n0 = pg.locator('tbody tr').count(); check(n0 == len(BANK['mcq']), f'bank: mcq rows = {n0}')
